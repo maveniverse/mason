@@ -216,13 +216,12 @@ class YamlParserTest {
                                                                 Map.of(
                                                                         "implementation",
                                                                         "org.apache.maven.plugins.shade.resource.ManifestResourceTransformer"),
-                                                                List.of(
-                                                                        XmlNode.newInstance(
-                                                                                "mainClass",
-                                                                                "com.example.Main",
-                                                                                null,
-                                                                                null,
-                                                                                null)),
+                                                                List.of(XmlNode.newInstance(
+                                                                        "mainClass",
+                                                                        "com.example.Main",
+                                                                        null,
+                                                                        null,
+                                                                        null)),
                                                                 null),
                                                         XmlNode.newInstance(
                                                                 "transformer",
