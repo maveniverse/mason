@@ -35,4 +35,8 @@ build:
         # wrapper around a scalar
         - include: x
         - y
+      # nested lists keep their structure, whatever their length
+      rows:
+        - [a]
+        - [b, c]
       after: still-here

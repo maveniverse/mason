@@ -297,6 +297,7 @@ class YamlParserTest {
                         node("relocation", leaf("pattern", "b"), node("excludes", leaf("exclude", "b.One"))),
                         node("relocation", leaf("pattern", "c"))),
                 node("includes", leaf("include", "x"), leaf("include", "y")),
+                node("rows", node("row", leaf("row", "a")), node("row", leaf("row", "b"), leaf("row", "c"))),
                 leaf("after", "still-here"));
 
         assertEquals(

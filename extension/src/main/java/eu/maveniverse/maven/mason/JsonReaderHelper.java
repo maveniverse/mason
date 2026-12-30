@@ -269,9 +269,10 @@ public class JsonReaderHelper {
             }
         } else if (token == JsonToken.START_ARRAY) {
             String singularName = toSingular(name);
-            while (parser.nextToken() != JsonToken.END_ARRAY) {
+            while ((token = parser.nextToken()) != JsonToken.END_ARRAY) {
                 XmlNode element = readValue(singularName, parser, inputSrc, addLocationInformation);
-                children.add(isWrapper(element) ? element.children().get(0) : element);
+                boolean unwrap = token == JsonToken.START_OBJECT && isWrapper(element);
+                children.add(unwrap ? element.children().get(0) : element);
             }
         } else {
             value = parser.getText();
@@ -280,7 +281,7 @@ public class JsonReaderHelper {
     }
 
     /**
-     * Tells whether the array element is of form {@code - transformer: {...}}, that only repeats the element name.
+     * Tells whether the object in an array is of form {@code - transformer: {...}}, that only repeats the element name.
      */
     private static boolean isWrapper(XmlNode element) {
         return element.attributes().isEmpty()
