@@ -23,6 +23,8 @@ build:
           extra:
             key: value
           shadedPattern: shaded.a
+        # empty object
+        - {}
         # wrapper object
         - relocation:
             pattern: b

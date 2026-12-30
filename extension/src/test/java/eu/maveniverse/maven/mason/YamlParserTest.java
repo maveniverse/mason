@@ -293,6 +293,7 @@ class YamlParserTest {
                                 node("excludes", leaf("exclude", "a.One"), leaf("exclude", "a.Two")),
                                 node("extra", leaf("key", "value")),
                                 leaf("shadedPattern", "shaded.a")),
+                        node("relocation"),
                         node("relocation", leaf("pattern", "b"), node("excludes", leaf("exclude", "b.One"))),
                         node("relocation", leaf("pattern", "c"))),
                 node("includes", leaf("include", "x"), leaf("include", "y")),
