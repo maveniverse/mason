@@ -244,7 +244,7 @@ groupId:artifactId[[:type[:classifier]]:version][@scope][?]
 | `org.apache.maven:maven-model:jar:3.9.0` | G:A:type:V |
 | `org.apache.maven:maven-core:jar:3.9.0@provided` | G:A:type:V with scope |
 | `org.apache.maven:maven-core:test-jar:tests:3.9.0@test` | G:A:type:classifier:V with scope |
-| `org.junit:junit-bom:5.12.0@import` | BOM import |
+| `org.junit:junit-bom:pom:5.12.0@import` | BOM import (type `pom` is required), under `dependencyManagement` |
 | `commons-io:commons-io:2.11.0?` | Optional dependency |
 
 > **Breaking change:** this order applies since Mason 0.4.0. Mason 0.3.0 and earlier put the version third:
