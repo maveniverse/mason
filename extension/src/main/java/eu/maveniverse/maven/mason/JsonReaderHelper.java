@@ -127,6 +127,15 @@ public class JsonReaderHelper {
                     + ", column " + parser.currentLocation().getColumnNr());
         }
 
+        // Before 0.4.0 the version came third, where the type is now
+        if (parts.length > 3 && parts[2].matches("(\\d|\\$\\{).*")) {
+            throw new IOException("Dependency coordinate string '" + str + "' has '" + parts[2]
+                    + "' as type, but it looks like a version; since Mason 0.4.0 the version comes last"
+                    + " (groupId:artifactId[[:type[:classifier]]:version]), at line "
+                    + parser.currentLocation().getLineNr()
+                    + ", column " + parser.currentLocation().getColumnNr());
+        }
+
         if (parts.length > 0) result[0] = parts[0].isEmpty() ? null : parts[0]; // groupId
         if (parts.length > 1) result[1] = parts[1].isEmpty() ? null : parts[1]; // artifactId
         if (parts.length == 3) {

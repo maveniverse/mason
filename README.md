@@ -249,8 +249,9 @@ groupId:artifactId[[:type[:classifier]]:version][@scope][?]
 
 > **Breaking change:** this order applies since Mason 0.4.0. Mason 0.3.0 and earlier put the version third:
 > `g:a:version[:type[:classifier]]`.
-> Strings with 4 or 5 parts must be reordered when upgrading. Old strings are not rejected: `g:a:3.9.0:jar`
-> is now read as type `3.9.0` and version `jar`. Strings with 2 or 3 parts are unaffected.
+> Strings with 4 or 5 parts must be reordered when upgrading. Mason rejects them if the third part starts with
+> a digit or `${`, like `g:a:3.9.0:jar`. Other old versions, like `v1.2`, are not detected and are read as the type.
+> Strings with 2 or 3 parts are unaffected. To set the type from a property, use the object form with `type`.
 
 ### The `id` Field
 
