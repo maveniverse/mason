@@ -11,11 +11,11 @@ Mason is a Maven extension that provides alternative model readers for Maven POM
 ## Requirements
 
 * Java 17+
-* Maven 4.0.0-rc-3+
+* Maven 4.0.0-rc-4+
 
 ## Getting Started
 
-1. Make sure you are using **Maven 4.0.0-rc-3 or later**. Mason does not work with Maven 3.x.
+1. Make sure you are using **Maven 4.0.0-rc-4 or later**. Mason does not work with Maven 3.x.
 
 2. Create the file `.mvn/extensions.xml` **in your project root directory** (next to your `pom.yaml` or `pom.json5`):
 
