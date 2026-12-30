@@ -205,7 +205,7 @@ Mason lets you write Maven coordinates as compact strings instead of verbose XML
 
 Used for `parent`, project `id`, plugins, and extensions:
 
-```
+```text
 groupId:artifactId[:version]
 ```
 
@@ -220,7 +220,7 @@ All parts are optional with Maven 4's inference mechanism (they can be inferred 
 
 Dependencies use Maven's standard coordinate format, with version always last:
 
-```
+```text
 groupId:artifactId[[:type[:classifier]]:version][@scope][?]
 ```
 
@@ -247,7 +247,8 @@ groupId:artifactId[[:type[:classifier]]:version][@scope][?]
 | `org.junit:junit-bom:5.12.0@import` | BOM import |
 | `commons-io:commons-io:2.11.0?` | Optional dependency |
 
-> **Breaking change:** Mason 0.3.0 and earlier put the version third: `g:a:version[:type[:classifier]]`.
+> **Breaking change:** this order requires a Mason version newer than 0.3.0. Mason 0.3.0 and earlier put the
+> version third: `g:a:version[:type[:classifier]]`.
 > Strings with 4 or 5 parts must be reordered when upgrading. Old strings are not rejected: `g:a:3.9.0:jar`
 > is now read as type `3.9.0` and version `jar`. Strings with 2 or 3 parts are unaffected.
 
