@@ -25,7 +25,7 @@ Mason is a Maven extension that provides alternative model readers for Maven POM
   <extension>
     <groupId>eu.maveniverse.maven.mason</groupId>
     <artifactId>mason</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
   </extension>
 </extensions>
 ```
@@ -247,8 +247,8 @@ groupId:artifactId[[:type[:classifier]]:version][@scope][?]
 | `org.junit:junit-bom:5.12.0@import` | BOM import |
 | `commons-io:commons-io:2.11.0?` | Optional dependency |
 
-> **Breaking change:** this order requires a Mason version newer than 0.3.0. Mason 0.3.0 and earlier put the
-> version third: `g:a:version[:type[:classifier]]`.
+> **Breaking change:** this order applies since Mason 0.4.0. Mason 0.3.0 and earlier put the version third:
+> `g:a:version[:type[:classifier]]`.
 > Strings with 4 or 5 parts must be reordered when upgrading. Old strings are not rejected: `g:a:3.9.0:jar`
 > is now read as type `3.9.0` and version `jar`. Strings with 2 or 3 parts are unaffected.
 
