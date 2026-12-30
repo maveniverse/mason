@@ -1,5 +1,10 @@
 name-template: '$RESOLVED_VERSION'
 tag-template: 'release-$RESOLVED_VERSION'
+categories:
+  - type: 'version-resolver'
+    semver-increment: 'minor'
+    when:
+      label: 'breaking'
 template: |
   ## What’s Changed
 
