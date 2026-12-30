@@ -49,7 +49,7 @@ id: org.apache.maven.extensions:maven-yaml-extension:1.0.0-SNAPSHOT
 packaging: jar
 dependencyManagement:
   dependencies:
-    - org.junit:junit-bom:5.12.0@import
+    - org.junit:junit-bom:pom:5.12.0@import
 dependencies:
   - org.apache.maven:maven-api-spi:${maven.version}@provided
   - org.apache.maven:maven-api-core:${maven.version}@provided
@@ -78,7 +78,7 @@ build:
   "packaging": "jar",
   "dependencyManagement": {
     "dependencies": [
-      "org.junit:junit-bom:5.12.0@import"
+      "org.junit:junit-bom:pom:5.12.0@import"
     ]
   },
   "dependencies": [
@@ -128,7 +128,7 @@ id: "org.apache.maven.extensions:maven-yaml-extension:1.0.0-SNAPSHOT"
 packaging: jar
 dependencyManagement: {
   dependencies: [
-    "org.junit:junit-bom:5.12.0@import"
+    "org.junit:junit-bom:pom:5.12.0@import"
   ]
 }
 dependencies: [
@@ -176,7 +176,7 @@ parent = "org.apache.maven.extensions:maven-extensions:43"
 id = "org.apache.maven.extensions:maven-yaml-extension:1.0.0-SNAPSHOT"
 packaging = "jar"
 dependencyManagement.dependencies = [
-  "org.junit:junit-bom:5.12.0@import"
+  "org.junit:junit-bom:pom:5.12.0@import"
 ]
 dependencies = [
   "org.apache.maven:maven-api-spi:${maven.version}@provided",
