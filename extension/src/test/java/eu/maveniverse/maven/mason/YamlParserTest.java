@@ -281,6 +281,37 @@ class YamlParserTest {
     }
 
     @Test
+    void testBuildPluginConfigNestedInArrayElements() throws Exception {
+        Model actual = loadAndParse("build-plugin-config-nested.yaml");
+        XmlNode expected = node(
+                "configuration",
+                node(
+                        "relocations",
+                        node(
+                                "relocation",
+                                leaf("pattern", "a"),
+                                node("excludes", leaf("exclude", "a.One"), leaf("exclude", "a.Two")),
+                                node("extra", leaf("key", "value")),
+                                leaf("shadedPattern", "shaded.a")),
+                        node("relocation", leaf("pattern", "b"), node("excludes", leaf("exclude", "b.One"))),
+                        node("relocation", leaf("pattern", "c"))),
+                node("includes", leaf("include", "x"), leaf("include", "y")),
+                leaf("after", "still-here"));
+
+        assertEquals(
+                expected.toString(),
+                actual.getBuild().getPlugins().get(0).getConfiguration().toString());
+    }
+
+    private static XmlNode node(String name, XmlNode... children) {
+        return XmlNode.newInstance(name, null, null, List.of(children), null);
+    }
+
+    private static XmlNode leaf(String name, String value) {
+        return XmlNode.newInstance(name, value, null, null, null);
+    }
+
+    @Test
     void testBuildExtensions() throws Exception {
         Model actual = loadAndParse("build-extensions.yaml");
         Model expected = Model.newBuilder()

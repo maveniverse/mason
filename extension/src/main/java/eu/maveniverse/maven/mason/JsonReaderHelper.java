@@ -212,106 +212,7 @@ public class JsonReaderHelper {
 
         while (token != JsonToken.END_OBJECT && token != null) {
             if (token == JsonToken.FIELD_NAME) {
-                String fieldName = parser.currentName();
-                token = parser.nextToken();
-
-                if (token == JsonToken.START_OBJECT) {
-                    children.add(buildXmlNode(parser, inputSrc, addLocationInformation));
-                } else if (token == JsonToken.START_ARRAY) {
-                    List<XmlNode> arrayChildren = new ArrayList<>();
-                    String singularName = toSingular(fieldName);
-
-                    while ((token = parser.nextToken()) != JsonToken.END_ARRAY) {
-                        if (token == JsonToken.START_OBJECT) {
-                            // Look ahead to see if this is a wrapper object
-                            token = parser.nextToken();
-                            if (token == JsonToken.FIELD_NAME) {
-                                String firstField = parser.currentName();
-                                if (firstField.equals(singularName)) {
-                                    // Skip the wrapper field, use its contents directly
-                                    token = parser.nextToken(); // Move to the start of inner object
-                                    if (token == JsonToken.START_OBJECT) {
-                                        Map<String, String> objAttributes = new LinkedHashMap<>();
-                                        List<XmlNode> objectChildren = new ArrayList<>();
-                                        while ((token = parser.nextToken()) != JsonToken.END_OBJECT) {
-                                            if (token == JsonToken.FIELD_NAME) {
-                                                String objFieldName = parser.currentName();
-                                                token = parser.nextToken();
-                                                if (objFieldName.startsWith("@")) {
-                                                    objAttributes.put(objFieldName.substring(1), parser.getText());
-                                                } else {
-                                                    objectChildren.add(XmlNode.newInstance(
-                                                            objFieldName,
-                                                            parser.getText(),
-                                                            new LinkedHashMap<>(),
-                                                            new ArrayList<>(),
-                                                            createLocation(parser, inputSrc, addLocationInformation)));
-                                                }
-                                            }
-                                        }
-                                        parser.nextToken(); // Skip the outer object's END_OBJECT
-                                        arrayChildren.add(XmlNode.newInstance(
-                                                singularName,
-                                                null,
-                                                objAttributes,
-                                                objectChildren,
-                                                createLocation(parser, inputSrc, addLocationInformation)));
-                                    }
-                                } else {
-                                    // Regular object, process its fields
-                                    Map<String, String> objAttributes = new LinkedHashMap<>();
-                                    List<XmlNode> objectChildren = new ArrayList<>();
-                                    parser.currentName(); // Reset to first field
-                                    while (token == JsonToken.FIELD_NAME) {
-                                        String objFieldName = parser.currentName();
-                                        token = parser.nextToken();
-                                        if (objFieldName.startsWith("@")) {
-                                            objAttributes.put(objFieldName.substring(1), parser.getText());
-                                        } else {
-                                            objectChildren.add(XmlNode.newInstance(
-                                                    objFieldName,
-                                                    parser.getText(),
-                                                    new LinkedHashMap<>(),
-                                                    new ArrayList<>(),
-                                                    createLocation(parser, inputSrc, addLocationInformation)));
-                                        }
-                                        token = parser.nextToken();
-                                    }
-                                    arrayChildren.add(XmlNode.newInstance(
-                                            singularName,
-                                            null,
-                                            objAttributes,
-                                            objectChildren,
-                                            createLocation(parser, inputSrc, addLocationInformation)));
-                                }
-                            }
-                        } else if (token.isScalarValue()) {
-                            arrayChildren.add(XmlNode.newInstance(
-                                    singularName,
-                                    parser.getText(),
-                                    new LinkedHashMap<>(),
-                                    new ArrayList<>(),
-                                    createLocation(parser, inputSrc, addLocationInformation)));
-                        }
-                    }
-                    children.add(XmlNode.newInstance(
-                            fieldName,
-                            null,
-                            new LinkedHashMap<>(),
-                            arrayChildren,
-                            createLocation(parser, inputSrc, addLocationInformation)));
-                } else if (token.isScalarValue()) {
-                    if (fieldName.startsWith("@")) {
-                        attributes.put(fieldName.substring(1), parser.getText());
-                    } else {
-                        children.add(XmlNode.newInstance(
-                                fieldName,
-                                parser.getText(),
-                                new LinkedHashMap<>(),
-                                new ArrayList<>(),
-                                createLocation(parser, inputSrc, addLocationInformation)));
-                    }
-                }
+                readField(parser, inputSrc, addLocationInformation, attributes, children);
             } else if (token.isScalarValue()) {
                 value = parser.getText();
             }
@@ -319,5 +220,59 @@ public class JsonReaderHelper {
         }
 
         return XmlNode.newInstance(name, value, attributes, children, location);
+    }
+
+    /**
+     * Reads the field the parser is positioned at, adding it to either attributes or children.
+     */
+    private static void readField(
+            JsonParser parser,
+            InputSource inputSrc,
+            boolean addLocationInformation,
+            Map<String, String> attributes,
+            List<XmlNode> children)
+            throws IOException {
+        String fieldName = parser.currentName();
+        JsonToken token = parser.nextToken();
+        if (token.isScalarValue() && fieldName.startsWith("@")) {
+            attributes.put(fieldName.substring(1), parser.getText());
+        } else {
+            children.add(readValue(fieldName, parser, inputSrc, addLocationInformation));
+        }
+    }
+
+    /**
+     * Reads the object, array or scalar the parser is positioned at as a node with the given name.
+     */
+    private static XmlNode readValue(
+            String name, JsonParser parser, InputSource inputSrc, boolean addLocationInformation) throws IOException {
+        InputLocation location = createLocation(parser, inputSrc, addLocationInformation);
+        String value = null;
+        Map<String, String> attributes = new LinkedHashMap<>();
+        List<XmlNode> children = new ArrayList<>();
+        JsonToken token = parser.currentToken();
+        if (token == JsonToken.START_OBJECT) {
+            while (parser.nextToken() == JsonToken.FIELD_NAME) {
+                readField(parser, inputSrc, addLocationInformation, attributes, children);
+            }
+        } else if (token == JsonToken.START_ARRAY) {
+            String singularName = toSingular(name);
+            while (parser.nextToken() != JsonToken.END_ARRAY) {
+                XmlNode element = readValue(singularName, parser, inputSrc, addLocationInformation);
+                children.add(isWrapper(element) ? element.children().get(0) : element);
+            }
+        } else {
+            value = parser.getText();
+        }
+        return XmlNode.newInstance(name, value, attributes, children, location);
+    }
+
+    /**
+     * Tells whether the array element is of form {@code - transformer: {...}}, that only repeats the element name.
+     */
+    private static boolean isWrapper(XmlNode element) {
+        return element.attributes().isEmpty()
+                && element.children().size() == 1
+                && element.name().equals(element.children().get(0).name());
     }
 }
